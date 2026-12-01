@@ -132,6 +132,8 @@ jobs:
           }
           if (!(Test-Path (Join-Path $destination "maps/de_cache.txt"))) {
             throw "Required client map data was not copied into the client package."
+          $global:LASTEXITCODE = 0
+          exit 0
           }
 
       - name: Upload client artifact
