@@ -143,6 +143,7 @@ namespace CStrike2D
         private void OnExiting(object sender, EventArgs args)
         {
             Model?.NetworkManager?.ShutDown();
+            Model?.ShutdownOfflineServer();
         }
     }
 }
