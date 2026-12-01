@@ -459,6 +459,9 @@ namespace CStrike2D
                         InterfaceManager.HideAll();
                         AudioManager.PlaySound("buttonclick", AudioManager.UiVolume);
                         offlineMode = false;
+                        enterName = false;
+                        Address = string.Empty;
+                        Username = string.Empty;
                         CurState = State.Lobby;
                     }
                     else if (InterfaceManager.Clicked(Input, "playMenu", "offlineButton"))
@@ -592,7 +595,7 @@ namespace CStrike2D
             ProcessStartInfo startInfo = new ProcessStartInfo
             {
                 FileName = "cmd.exe",
-                Arguments = "/c \"" + launcher + "\" --offline",
+                Arguments = "/c \"\"" + launcher + "\" --offline\"",
                 WorkingDirectory = serverDirectory,
                 UseShellExecute = false,
                 CreateNoWindow = true
