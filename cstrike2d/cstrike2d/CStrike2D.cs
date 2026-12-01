@@ -62,14 +62,14 @@ namespace CStrike2D
             dimensions = new Vector2(graphics.PreferredBackBufferWidth, graphics.PreferredBackBufferHeight);
             center = new Vector2(dimensions.X / 2, dimensions.Y / 2);
 
-            // Disable VSync
-            graphics.SynchronizeWithVerticalRetrace = false;
+            graphics.SynchronizeWithVerticalRetrace = true;
+            IsFixedTimeStep = true;
+            TargetElapsedTime = TimeSpan.FromSeconds(1.0 / 60.0);
 
             // Show the mouse
             IsMouseVisible = true;
 
-            // Prefer Multi-Sampling
-            graphics.PreferMultiSampling = true;
+            graphics.PreferMultiSampling = false;
 
             Content.RootDirectory = "Content";
             Exiting += OnExiting;
