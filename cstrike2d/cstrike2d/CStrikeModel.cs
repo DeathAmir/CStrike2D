@@ -6,6 +6,7 @@
 // Description: Handles all logic processing of the game
 using System;
 using System.Diagnostics;
+using System.IO;
 using CStrike2DServer;
 using LightEngine;
 using Microsoft.Xna.Framework;
@@ -89,6 +90,10 @@ namespace CStrike2D
 
         public string Username { get; private set; }
         private bool enterName;
+        private bool offlineMode;
+        private bool offlineLaunchPending;
+        private float offlineLaunchTimer;
+        private Process offlineServerProcess;
 
         public enum State
         {
@@ -174,6 +179,10 @@ namespace CStrike2D
 
             InterfaceManager.AddComponent(new Button("connectButton", new Rectangle(150, 200, 200, 80), Color.White,
                 "Connect", 1.0f, EasingFunctions.AnimationType.QuinticInOut, GUIComponent.AnimationDirection.None,
+                DriverInstance.Assets));
+
+            InterfaceManager.AddComponent(new Button("offlineButton", new Rectangle(400, 200, 240, 80), Color.White,
+                "Offline + Bots", 1.0f, EasingFunctions.AnimationType.QuinticInOut, GUIComponent.AnimationDirection.None,
                 DriverInstance.Assets));
 
             InterfaceManager.FormPage("playMenu");
@@ -449,9 +458,15 @@ namespace CStrike2D
                     {
                         InterfaceManager.HideAll();
                         AudioManager.PlaySound("buttonclick", AudioManager.UiVolume);
+                        offlineMode = false;
                         CurState = State.Lobby;
                     }
-                    
+                    else if (InterfaceManager.Clicked(Input, "playMenu", "offlineButton"))
+                    {
+                        AudioManager.PlaySound("buttonclick", AudioManager.UiVolume);
+                        StartOfflineMatch();
+                    }
+
                     break;
                 case State.Options:
                     break;
@@ -459,29 +474,56 @@ namespace CStrike2D
                     switch (NetworkManager.CurState)
                     {
                         case NetworkManager.NetState.Disconnected:
-                            if (Input.Tapped(Keys.Escape))
+                            if (offlineMode && offlineLaunchPending)
                             {
-                                CurState = State.Menu;
+                                if (offlineServerProcess == null || offlineServerProcess.HasExited)
+                                {
+                                    offlineLaunchPending = false;
+                                    offlineMode = false;
+                                    ShutdownOfflineServer();
+                                    CurState = State.Menu;
+                                    InterfaceManager.ShowPage("defaultMenu");
+                                    System.Console.WriteLine("Offline server could not start. Check the .NET Framework 4.8 runtime.");
+                                }
+                                else
+                                {
+                                    offlineLaunchTimer -= gameTime;
+                                    if (offlineLaunchTimer <= 0f)
+                                    {
+                                        GameEngine.Initialize(NetworkManager, AudioManager, Input, DriverInstance.Assets);
+                                        GameEngine.CurState = GameEngine.GameEngineState.Loaded;
+                                        NetworkManager.Connect(Address, Username);
+                                        offlineLaunchPending = false;
+                                        AudioManager.StopAllSounds();
+                                    }
+                                }
                             }
-                            else if (Input.Tapped(Keys.Enter))
+                            else if (Input.Tapped(Keys.Escape))
                             {
-                                // If the user has entered their name, initiaize connection with the server
+                                if (offlineMode)
+                                {
+                                    ShutdownOfflineServer();
+                                    offlineMode = false;
+                                }
+                                CurState = State.Menu;
+                                InterfaceManager.ShowPage("defaultMenu");
+                            }
+                            else if (!offlineMode && Input.Tapped(Keys.Enter))
+                            {
                                 if (!enterName)
                                 {
                                     enterName = true;
                                 }
                                 else
                                 {
-                                    // Connect to the server and initialize game
                                     NetworkManager.Connect(Address, Username);
                                     GameEngine.Initialize(NetworkManager, AudioManager, Input, DriverInstance.Assets);
                                     GameEngine.CurState = GameEngine.GameEngineState.Loaded;
                                     AudioManager.StopAllSounds();
                                 }
                             }
-                            else
+                            else if (!offlineMode)
                             {
-                                // Get address before name
                                 if (!enterName)
                                 {
                                     Address = Input.GetText(Address);
@@ -491,7 +533,7 @@ namespace CStrike2D
                                     Username = Input.GetText(Username);
                                 }
                             }
-                            
+
                             break;
                         case NetworkManager.NetState.Connected:
                             // If the content hasn't been loaded, load the
@@ -535,6 +577,63 @@ namespace CStrike2D
             if (DriverInstance.IsActive)
             {
                 Input.Tock();
+            }
+        }
+
+        private void StartOfflineMatch()
+        {
+            string serverDirectory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "offline-server");
+            string launcher = Path.Combine(serverDirectory, "StartServer.bat");
+            if (!File.Exists(launcher))
+            {
+                throw new FileNotFoundException("The bundled offline server launcher was not found.", launcher);
+            }
+
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "cmd.exe",
+                Arguments = "/c \"" + launcher + "\" --offline",
+                WorkingDirectory = serverDirectory,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+
+            offlineServerProcess = Process.Start(startInfo);
+            if (offlineServerProcess == null)
+            {
+                throw new InvalidOperationException("The offline server process could not be started.");
+            }
+
+            offlineMode = true;
+            offlineLaunchPending = true;
+            offlineLaunchTimer = 1.5f;
+            Address = "127.0.0.1";
+            Username = "Player";
+            enterName = true;
+            InterfaceManager.HideAll();
+            AudioManager.StopAllSounds();
+            CurState = State.Lobby;
+        }
+
+        public void ShutdownOfflineServer()
+        {
+            try
+            {
+                if (offlineServerProcess != null)
+                {
+                    if (!offlineServerProcess.HasExited)
+                    {
+                        offlineServerProcess.Kill(true);
+                        offlineServerProcess.WaitForExit(2000);
+                    }
+
+                    offlineServerProcess.Dispose();
+                    offlineServerProcess = null;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Console.WriteLine("Offline server shutdown warning: " + ex.Message);
             }
         }
     }
