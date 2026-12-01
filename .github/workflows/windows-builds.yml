@@ -27,10 +27,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run list --workflow windows-builds.yml --branch "${GITHUB_REF_NAME}" --json databaseId,headSha,status --limit 50 |
+          gh run list --repo "${GITHUB_REPOSITORY}" --workflow windows-builds.yml --branch "${GITHUB_REF_NAME}" --json databaseId,headSha,status --limit 50 |
             jq -r --arg sha "${GITHUB_SHA}" '.[] | select(.headSha != $sha and (.status == "in_progress" or .status == "queued" or .status == "waiting" or .status == "pending")) | .databaseId' |
             while read -r run_id; do
-              [ -z "$run_id" ] || gh run cancel "$run_id" || true
+              [ -z "$run_id" ] || gh run cancel "$run_id" --repo "${GITHUB_REPOSITORY}" || true
             done
 
   server:
