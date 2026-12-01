@@ -27,5 +27,6 @@
   <ItemGroup>
     <None Include="App.config" />
     <Content Include="..\cstrike2d\cstrike2dContent\maps\de_cache.txt" Link="maps\de_cache.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="StartServer.bat" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
