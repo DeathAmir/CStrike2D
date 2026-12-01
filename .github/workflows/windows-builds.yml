@@ -99,11 +99,15 @@ jobs:
           if (!$fontAsset) {
             throw "MonoGame content build did not produce font/defFont.xnb."
           }
-          $contentOutput = Split-Path (Split-Path $fontAsset.FullName -Parent) -Parent
-          $destination = "artifacts/CStrike2DClient/Content"
+          $contentOutput = $fontAsset.Directory.Parent.FullName
+          $destination = Join-Path (Get-Location) "artifacts/CStrike2DClient/Content"
           New-Item -ItemType Directory -Path $destination -Force | Out-Null
-          Copy-Item "$contentOutput/*" $destination -Recurse -Force
+          Get-ChildItem -LiteralPath $contentOutput -Force | ForEach-Object {
+            Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse -Force
+          }
           Copy-Item "cstrike2d/cstrike2dContent/maps" "$destination/maps" -Recurse -Force
+          Write-Host "Compiled content source: $contentOutput"
+          Get-ChildItem -LiteralPath $destination -Recurse -File | Select-Object -First 20 FullName
           if (!(Test-Path "$destination/font/defFont.xnb")) {
             throw "Compiled font was not copied into the client package."
           }
