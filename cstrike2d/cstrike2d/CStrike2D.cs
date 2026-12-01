@@ -140,10 +140,9 @@ namespace CStrike2D
             base.Draw(gameTime);
         }
 
-        protected override void OnExiting(object sender, EventArgs args)
+        private void OnExiting(object sender, EventArgs args)
         {
-            Model.NetworkManager.ShutDown();
-            base.OnExiting(sender, args);
+            Model?.NetworkManager?.ShutDown();
         }
     }
 }
