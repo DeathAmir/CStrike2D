@@ -72,6 +72,7 @@ namespace CStrike2D
             graphics.PreferMultiSampling = true;
 
             Content.RootDirectory = "Content";
+            Exiting += OnExiting;
         }
 
         /// <summary>
