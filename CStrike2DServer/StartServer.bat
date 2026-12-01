@@ -9,12 +9,13 @@ if not defined NET_RELEASE goto missing
 set /a NET_RELEASE=%NET_RELEASE%
 if %NET_RELEASE% LSS 528040 goto missing
 
-CStrike2DServer.exe
-if errorlevel 1 pause
+CStrike2DServer.exe %*
+if errorlevel 1 if /i not "%~1"=="--offline" pause
 exit /b
 
 :missing
 echo CStrike2D Server requires Microsoft .NET Framework 4.8 or newer.
 echo Download the official runtime from Microsoft:
 start "" "https://dotnet.microsoft.com/en-us/download/dotnet-framework/net48"
-pause
+if /i not "%~1"=="--offline" pause
+exit /b 1
