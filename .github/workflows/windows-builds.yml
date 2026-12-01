@@ -74,11 +74,9 @@ jobs:
           cache: true
           cache-dependency-path: cstrike2d/cstrike2d/cstrike2d.csproj
 
-      - name: Install MonoGame Content Builder
-        run: dotnet tool install --global dotnet-mgcb --version 3.8.6.1
-
-      - name: Add .NET tools to PATH
-        run: echo "$env:USERPROFILE\.dotnet\tools" >> $env:GITHUB_PATH
+      - name: Restore MonoGame Content Builder
+        working-directory: cstrike2d/cstrike2d
+        run: dotnet tool restore
 
       - name: Publish Windows Client
         run: dotnet publish cstrike2d/cstrike2d/cstrike2d.csproj -c Release -r win-x64 --self-contained true -o artifacts/CStrike2DClient
