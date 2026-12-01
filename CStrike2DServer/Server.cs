@@ -58,6 +58,11 @@ namespace CStrike2DServer
         private static DemoRecorder recorder;               // Used to record the game state
 
         private static Random rand = new Random();          // Random number generator
+        private static readonly HashSet<short> botIdentifiers = new HashSet<short>();
+        private static readonly Dictionary<short, float> botFireCooldowns = new Dictionary<short, float>();
+        private static readonly Dictionary<short, float> botRespawnCooldowns = new Dictionary<short, float>();
+        private static bool offlineBotsEnabled;
+        private static float botUpdateAccumulator;
 
         private static bool teamCollision = false;
 
@@ -95,6 +100,7 @@ namespace CStrike2DServer
         /// <param name="args"></param>
         static void Main(string[] args)
         {
+            offlineBotsEnabled = Array.Exists(args, arg => string.Equals(arg, "--offline", StringComparison.OrdinalIgnoreCase));
 
             // Start recorder and map
             recorder = new DemoRecorder();
@@ -130,10 +136,15 @@ namespace CStrike2DServer
                 return;
             }
 
+            if (offlineBotsEnabled)
+            {
+                CreateOfflineBots();
+            }
+
             Console.WriteLine("Booting up server...");
 
             // Start server API
-            config = new NetPeerConfiguration("cstrike") {Port = port, EnableUPnP = true};
+            config = new NetPeerConfiguration("cstrike") {Port = port, EnableUPnP = !offlineBotsEnabled};
             server = new NetServer(config);
             server.Start();
             Thread.Sleep(1000);
@@ -150,7 +161,7 @@ namespace CStrike2DServer
             while (server.Status == NetPeerStatus.Running)
             {
                 // If the user presses escape, the server gracefully shuts down
-                if (Console.KeyAvailable)
+                if (!offlineBotsEnabled && Console.KeyAvailable)
                 {
                     ConsoleKeyInfo key = Console.ReadKey();
 
@@ -255,11 +266,227 @@ namespace CStrike2DServer
                     }
                     break;
                 case RoundState.Play:
-                    
+                    UpdateOfflineBots();
                     break;
                 case RoundState.AfterRound:
                     break;
             }
+        }
+
+        private static void CreateOfflineBots()
+        {
+            string[] names = { "BOT Alpha", "BOT Bravo", "BOT Charlie", "BOT Delta" };
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                ServerPlayer bot = new ServerPlayer(names[i], playerIdentifier++, long.MinValue + i);
+                ServerClientInterface.Team team = (i % 2 == 0)
+                    ? ServerClientInterface.Team.CounterTerrorist
+                    : ServerClientInterface.Team.Terrorist;
+
+                bot.SetTeam(ServerClientInterface.TeamToByte(team));
+                players.Add(bot);
+                botIdentifiers.Add(bot.Identifier);
+                botFireCooldowns[bot.Identifier] = 0.8f + (float)rand.NextDouble();
+                numPlayers++;
+            }
+
+            Console.WriteLine("Offline bot match enabled. Four bots are ready.");
+        }
+
+        private static void GiveBotWeapon(ServerPlayer bot)
+        {
+            WeaponData.Weapon weapon = bot.CurrentTeam == ServerClientInterface.Team.CounterTerrorist
+                ? WeaponData.Weapon.M4A1
+                : WeaponData.Weapon.Ak47;
+
+            bot.SetWeapon(weapon);
+
+            outMsg = server.CreateMessage();
+            outMsg.Write(ServerClientInterface.BUY_WEAPON);
+            outMsg.Write(bot.Identifier);
+            outMsg.Write(WeaponData.WeaponToByte(weapon));
+            server.SendToAll(outMsg, NetDeliveryMethod.ReliableSequenced);
+        }
+
+        private static void UpdateOfflineBots()
+        {
+            if (!offlineBotsEnabled || server == null || server.Status != NetPeerStatus.Running)
+            {
+                return;
+            }
+
+            float elapsed = (float)(UPDATE_RATE / 1000d);
+
+            foreach (ServerPlayer bot in players)
+            {
+                if (!botIdentifiers.Contains(bot.Identifier))
+                {
+                    continue;
+                }
+
+                float cooldown;
+                if (botFireCooldowns.TryGetValue(bot.Identifier, out cooldown))
+                {
+                    botFireCooldowns[bot.Identifier] = Math.Max(0f, cooldown - elapsed);
+                }
+
+                if (bot.State == ServerClientInterface.PlayerState.Dead)
+                {
+                    float respawn;
+                    if (!botRespawnCooldowns.TryGetValue(bot.Identifier, out respawn))
+                    {
+                        botRespawnCooldowns[bot.Identifier] = 3f;
+                    }
+                    else
+                    {
+                        respawn -= elapsed;
+                        if (respawn <= 0f)
+                        {
+                            botRespawnCooldowns.Remove(bot.Identifier);
+                            RespawnPlayer(bot);
+                            GiveBotWeapon(bot);
+                        }
+                        else
+                        {
+                            botRespawnCooldowns[bot.Identifier] = respawn;
+                        }
+                    }
+                }
+                else
+                {
+                    botRespawnCooldowns.Remove(bot.Identifier);
+                }
+            }
+
+            botUpdateAccumulator += elapsed;
+            if (botUpdateAccumulator < 0.035f)
+            {
+                return;
+            }
+
+            botUpdateAccumulator = 0f;
+
+            foreach (ServerPlayer bot in players)
+            {
+                if (!botIdentifiers.Contains(bot.Identifier) ||
+                    bot.State != ServerClientInterface.PlayerState.Alive)
+                {
+                    continue;
+                }
+
+                ServerPlayer target = null;
+                float nearestDistance = float.MaxValue;
+
+                foreach (ServerPlayer candidate in players)
+                {
+                    if (candidate.Identifier == bot.Identifier ||
+                        candidate.State != ServerClientInterface.PlayerState.Alive ||
+                        candidate.CurrentTeam == bot.CurrentTeam ||
+                        candidate.CurrentTeam == ServerClientInterface.Team.Spectator)
+                    {
+                        continue;
+                    }
+
+                    Vector2 difference = candidate.Position - bot.Position;
+                    float distance = difference.X * difference.X + difference.Y * difference.Y;
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        target = candidate;
+                    }
+                }
+
+                if (target == null)
+                {
+                    continue;
+                }
+
+                Vector2 delta = target.Position - bot.Position;
+                float angle = (float)Math.Atan2(delta.Y, delta.X);
+                bot.Rotate(angle);
+
+                outMsg = server.CreateMessage();
+                outMsg.Write(ServerClientInterface.ROTATE_PLAYER);
+                outMsg.Write(bot.Identifier);
+                outMsg.Write(angle);
+                server.SendToAll(outMsg, NetDeliveryMethod.UnreliableSequenced);
+
+                float distanceSquared = delta.X * delta.X + delta.Y * delta.Y;
+                float fireCooldown = botFireCooldowns.ContainsKey(bot.Identifier)
+                    ? botFireCooldowns[bot.Identifier]
+                    : 0f;
+
+                if (distanceSquared <= 650f * 650f && fireCooldown <= 0f)
+                {
+                    outMsg = server.CreateMessage();
+                    outMsg.Write(ServerClientInterface.FIRE_WEAPON);
+                    outMsg.Write(bot.Identifier);
+                    server.SendToAll(outMsg, NetDeliveryMethod.UnreliableSequenced);
+                    BulletToPlayer(bot);
+                    botFireCooldowns[bot.Identifier] = 0.65f + (float)rand.NextDouble() * 0.25f;
+                }
+
+                if (distanceSquared > 85f * 85f)
+                {
+                    byte direction = GetBotDirection(delta);
+                    if (!MoveBot(bot, direction))
+                    {
+                        byte[] alternatives =
+                        {
+                            ServerClientInterface.MOVE_UP,
+                            ServerClientInterface.MOVE_DOWN,
+                            ServerClientInterface.MOVE_LEFT,
+                            ServerClientInterface.MOVE_RIGHT,
+                            ServerClientInterface.MOVE_UPLEFT,
+                            ServerClientInterface.MOVE_UPRIGHT,
+                            ServerClientInterface.MOVE_DOWNLEFT,
+                            ServerClientInterface.MOVE_DOWNRIGHT
+                        };
+
+                        int start = rand.Next(alternatives.Length);
+                        for (int i = 0; i < alternatives.Length; i++)
+                        {
+                            if (MoveBot(bot, alternatives[(start + i) % alternatives.Length]))
+                            {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private static byte GetBotDirection(Vector2 delta)
+        {
+            bool left = delta.X < -8f;
+            bool right = delta.X > 8f;
+            bool up = delta.Y < -8f;
+            bool down = delta.Y > 8f;
+
+            if (up && left) return ServerClientInterface.MOVE_UPLEFT;
+            if (up && right) return ServerClientInterface.MOVE_UPRIGHT;
+            if (down && left) return ServerClientInterface.MOVE_DOWNLEFT;
+            if (down && right) return ServerClientInterface.MOVE_DOWNRIGHT;
+            if (up) return ServerClientInterface.MOVE_UP;
+            if (down) return ServerClientInterface.MOVE_DOWN;
+            if (left) return ServerClientInterface.MOVE_LEFT;
+            return ServerClientInterface.MOVE_RIGHT;
+        }
+
+        private static bool MoveBot(ServerPlayer bot, byte direction)
+        {
+            if (!CheckPlayerCollision(bot, direction))
+            {
+                return false;
+            }
+
+            bot.Move(direction);
+            outMsg = server.CreateMessage();
+            outMsg.Write(direction);
+            outMsg.Write(bot.Identifier);
+            server.SendToAll(outMsg, NetDeliveryMethod.UnreliableSequenced);
+            return true;
         }
 
         /// <summary>
@@ -566,6 +793,10 @@ namespace CStrike2DServer
                 if (player.CurrentTeam != ServerClientInterface.Team.Spectator)
                 {
                     RespawnPlayer(player);
+                    if (botIdentifiers.Contains(player.Identifier))
+                    {
+                        GiveBotWeapon(player);
+                    }
                     Console.WriteLine("Spawned \"" + player.UserName + "\"");
                 }
             }
