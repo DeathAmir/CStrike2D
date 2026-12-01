@@ -11,7 +11,7 @@ namespace CStrike2D
         [STAThread]
         private static void Main(string[] args)
         {
-            Console.Title = "CStrike2D Client";
+            System.Console.Title = "CStrike2D Client";
             AppDomain.CurrentDomain.UnhandledException += OnUnhandledException;
             TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
 
@@ -33,16 +33,16 @@ namespace CStrike2D
             {
                 Log("FATAL ERROR:");
                 Log(ex.ToString());
-                Console.Error.WriteLine();
-                Console.Error.WriteLine("CStrike2D failed to start:");
-                Console.Error.WriteLine(ex);
-                Console.Error.WriteLine();
-                Console.Error.WriteLine("Details saved to: " + LogPath);
+                System.Console.Error.WriteLine();
+                System.Console.Error.WriteLine("CStrike2D failed to start:");
+                System.Console.Error.WriteLine(ex);
+                System.Console.Error.WriteLine();
+                System.Console.Error.WriteLine("Details saved to: " + LogPath);
 
-                if (!Console.IsInputRedirected)
+                if (!System.Console.IsInputRedirected)
                 {
-                    Console.Error.WriteLine("Press Enter to close...");
-                    Console.ReadLine();
+                    System.Console.Error.WriteLine("Press Enter to close...");
+                    System.Console.ReadLine();
                 }
 
                 Environment.ExitCode = 1;
@@ -73,7 +73,7 @@ namespace CStrike2D
             {
             }
 
-            Console.WriteLine(line);
+            System.Console.WriteLine(line);
         }
     }
 }
