@@ -10,294 +10,294 @@
 #begin font/defFont.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
-/build:font/defFont.spritefont;defFont
+/build:font/defFont.spritefont;font/defFont
 
 #begin sound/music/mainmenu.mp3
 /importer:Mp3Importer
 /processor:SoundEffectProcessor
-/build:sound/music/mainmenu.mp3;mainmenu
+/build:sound/music/mainmenu.mp3;sound/music/mainmenu
 
 #begin texture/bg/ctmenu.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/bg/ctmenu.png;ctmenu
+/build:texture/bg/ctmenu.png;texture/bg/ctmenu
 
 #begin texture/bg/tmenu.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/bg/tmenu.png;tmenu
+/build:texture/bg/tmenu.png;texture/bg/tmenu
 
 #begin sound/sfx/weapon/ak47d.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/ak47d.wav;ak47d
+/build:sound/sfx/weapon/ak47d.wav;sound/sfx/weapon/ak47d
 
 #begin sound/sfx/weapon/ak47.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/ak47.wav;ak47
+/build:sound/sfx/weapon/ak47.wav;sound/sfx/weapon/ak47
 
 #begin sound/sfx/ui/buttonclick.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/ui/buttonclick.wav;buttonclick
+/build:sound/sfx/ui/buttonclick.wav;sound/sfx/ui/buttonclick
 
 #begin texture/player/ct1.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/player/ct1.png;ct1
+/build:texture/player/ct1.png;texture/player/ct1
 
 #begin texture/player/ct2.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/player/ct2.png;ct2
+/build:texture/player/ct2.png;texture/player/ct2
 
 #begin texture/player/t1.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/player/t1.png;t1
+/build:texture/player/t1.png;texture/player/t1
 
 #begin texture/player/t2.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/player/t2.png;t2
+/build:texture/player/t2.png;texture/player/t2
 
 #begin sound/sfx/weapon/awp.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/awp.wav;awp
+/build:sound/sfx/weapon/awp.wav;sound/sfx/weapon/awp
 
 #begin texture/weapon/awp/awp.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/awp/awp.png;awp
+/build:texture/weapon/awp/awp.png;texture/weapon/awp/awp
 
 #begin texture/weapon/awp/awp_d.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/awp/awp_d.png;awp_d
+/build:texture/weapon/awp/awp_d.png;texture/weapon/awp/awp_d
 
 #begin texture/weapon/awp/awp_m.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/awp/awp_m.png;awp_m
+/build:texture/weapon/awp/awp_m.png;texture/weapon/awp/awp_m
 
 #begin texture/weapon/ak47/ak47.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/ak47/ak47.png;ak47
+/build:texture/weapon/ak47/ak47.png;texture/weapon/ak47/ak47
 
 #begin texture/weapon/ak47/ak47_d.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/ak47/ak47_d.png;ak47_d
+/build:texture/weapon/ak47/ak47_d.png;texture/weapon/ak47/ak47_d
 
 #begin texture/weapon/ak47/ak47_m.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/ak47/ak47_m.png;ak47_m
+/build:texture/weapon/ak47/ak47_m.png;texture/weapon/ak47/ak47_m
 
 #begin texture/weapon/knife/knife.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/knife/knife.png;knife
+/build:texture/weapon/knife/knife.png;texture/weapon/knife/knife
 
 #begin fx/blur.fx
 /importer:EffectImporter
 /processor:EffectProcessor
-/build:fx/blur.fx;blur
+/build:fx/blur.fx;fx/blur
 
 #begin sound/sfx/weapon/flashbang_explode1.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/flashbang_explode1.wav;flashbang_explode1
+/build:sound/sfx/weapon/flashbang_explode1.wav;sound/sfx/weapon/flashbang_explode1
 
 #begin sound/sfx/weapon/flashbang_explode2.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/flashbang_explode2.wav;flashbang_explode2
+/build:sound/sfx/weapon/flashbang_explode2.wav;sound/sfx/weapon/flashbang_explode2
 
 #begin texture/map/dustTileSet.bmp
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/map/dustTileSet.bmp;dustTileSet
+/build:texture/map/dustTileSet.bmp;texture/map/dustTileSet
 
 #begin texture/Textures/bullet.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/bullet.png;bullet
+/build:texture/Textures/bullet.png;texture/Textures/bullet
 
 #begin texture/Textures/newparticle.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/newparticle.png;newparticle
+/build:texture/Textures/newparticle.png;texture/Textures/newparticle
 
 #begin texture/Textures/particle.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/particle.png;particle
+/build:texture/Textures/particle.png;texture/Textures/particle
 
 #begin texture/Textures/rocks.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/rocks.png;rocks
+/build:texture/Textures/rocks.png;texture/Textures/rocks
 
 #begin sound/sfx/radio/bombdef.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/radio/bombdef.wav;bombdef
+/build:sound/sfx/radio/bombdef.wav;sound/sfx/radio/bombdef
 
 #begin sound/sfx/radio/bombpl.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/radio/bombpl.wav;bombpl
+/build:sound/sfx/radio/bombpl.wav;sound/sfx/radio/bombpl
 
 #begin sound/sfx/radio/ctwin.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/radio/ctwin.wav;ctwin
+/build:sound/sfx/radio/ctwin.wav;sound/sfx/radio/ctwin
 
 #begin sound/sfx/radio/rounddraw.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/radio/rounddraw.wav;rounddraw
+/build:sound/sfx/radio/rounddraw.wav;sound/sfx/radio/rounddraw
 
 #begin sound/sfx/radio/terwin.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/radio/terwin.wav;terwin
+/build:sound/sfx/radio/terwin.wav;sound/sfx/radio/terwin
 
 #begin texture/weapon/m4a1/m4a1.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/m4a1/m4a1.png;m4a1
+/build:texture/weapon/m4a1/m4a1.png;texture/weapon/m4a1/m4a1
 
 #begin texture/weapon/m4a1/m4a1_d.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/m4a1/m4a1_d.png;m4a1_d
+/build:texture/weapon/m4a1/m4a1_d.png;texture/weapon/m4a1/m4a1_d
 
 #begin texture/weapon/m4a1/m4a1_m.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/m4a1/m4a1_m.png;m4a1_m
+/build:texture/weapon/m4a1/m4a1_m.png;texture/weapon/m4a1/m4a1_m
 
 #begin texture/weapon/m4a1/m4a1_silenced.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/m4a1/m4a1_silenced.png;m4a1_silenced
+/build:texture/weapon/m4a1/m4a1_silenced.png;texture/weapon/m4a1/m4a1_silenced
 
 #begin texture/weapon/usp/usp.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/usp/usp.png;usp
+/build:texture/weapon/usp/usp.png;texture/weapon/usp/usp
 
 #begin texture/weapon/usp/usp_d.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/usp/usp_d.png;usp_d
+/build:texture/weapon/usp/usp_d.png;texture/weapon/usp/usp_d
 
 #begin texture/weapon/usp/usp_m.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/usp/usp_m.png;usp_m
+/build:texture/weapon/usp/usp_m.png;texture/weapon/usp/usp_m
 
 #begin texture/weapon/usp/usp_silenced.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/usp/usp_silenced.png;usp_silenced
+/build:texture/weapon/usp/usp_silenced.png;texture/weapon/usp/usp_silenced
 
 #begin texture/weapon/glock/glock.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/glock/glock.png;glock
+/build:texture/weapon/glock/glock.png;texture/weapon/glock/glock
 
 #begin texture/weapon/glock/glock_d.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/glock/glock_d.png;glock_d
+/build:texture/weapon/glock/glock_d.png;texture/weapon/glock/glock_d
 
 #begin texture/weapon/glock/glock_m.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/weapon/glock/glock_m.png;glock_m
+/build:texture/weapon/glock/glock_m.png;texture/weapon/glock/glock_m
 
 #begin sound/sfx/weapon/m4a1s.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/m4a1s.wav;m4a1s
+/build:sound/sfx/weapon/m4a1s.wav;sound/sfx/weapon/m4a1s
 
 #begin sound/sfx/weapon/m4a1sd.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/m4a1sd.wav;m4a1sd
+/build:sound/sfx/weapon/m4a1sd.wav;sound/sfx/weapon/m4a1sd
 
 #begin sound/sfx/weapon/m4a1d.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/m4a1d.wav;m4a1d
+/build:sound/sfx/weapon/m4a1d.wav;sound/sfx/weapon/m4a1d
 
 #begin sound/sfx/weapon/m4a1.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/weapon/m4a1.wav;m4a1
+/build:sound/sfx/weapon/m4a1.wav;sound/sfx/weapon/m4a1
 
 #begin texture/Textures/crosshair.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/crosshair.png;crosshair
+/build:texture/Textures/crosshair.png;texture/Textures/crosshair
 
 #begin texture/Textures/Flashbang.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/Flashbang.png;Flashbang
+/build:texture/Textures/Flashbang.png;texture/Textures/Flashbang
 
 #begin texture/Textures/Frag.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/Frag.png;Frag
+/build:texture/Textures/Frag.png;texture/Textures/Frag
 
 #begin texture/Textures/Smoke.png
 /importer:TextureImporter
 /processor:TextureProcessor
-/build:texture/Textures/Smoke.png;Smoke
+/build:texture/Textures/Smoke.png;texture/Textures/Smoke
 
 #begin sound/sfx/player/death4.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/player/death4.wav;death4
+/build:sound/sfx/player/death4.wav;sound/sfx/player/death4
 
 #begin sound/sfx/player/armorbuy.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/player/armorbuy.wav;armorbuy
+/build:sound/sfx/player/armorbuy.wav;sound/sfx/player/armorbuy
 
 #begin sound/sfx/player/pickup.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/player/pickup.wav;pickup
+/build:sound/sfx/player/pickup.wav;sound/sfx/player/pickup
 
 #begin sound/sfx/player/dirt1.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/player/dirt1.wav;dirt1
+/build:sound/sfx/player/dirt1.wav;sound/sfx/player/dirt1
 
 #begin sound/sfx/player/dirt2.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/player/dirt2.wav;dirt2
+/build:sound/sfx/player/dirt2.wav;sound/sfx/player/dirt2
 
 #begin sound/sfx/player/kevlar2.wav
 /importer:WavImporter
 /processor:SoundEffectProcessor
-/build:sound/sfx/player/kevlar2.wav;kevlar2
+/build:sound/sfx/player/kevlar2.wav;sound/sfx/player/kevlar2
 
 #begin sound/music/startaction_01.mp3
 /importer:Mp3Importer
 /processor:SoundEffectProcessor
-/build:sound/music/startaction_01.mp3;startaction_01
+/build:sound/music/startaction_01.mp3;sound/music/startaction_01
 
 #begin sound/music/startround_01.mp3
 /importer:Mp3Importer
 /processor:SoundEffectProcessor
-/build:sound/music/startround_01.mp3;startround_01
+/build:sound/music/startround_01.mp3;sound/music/startround_01
