@@ -131,12 +131,30 @@ namespace CStrike2D
         /// <param name="sb"></param>
         public void Draw(SpriteBatch sb)
         {
+            Draw(sb, new Rectangle(0, 0, MapArea.Width, MapArea.Height));
+        }
 
-            foreach (Tile tile in TileMap)
+        public void Draw(SpriteBatch sb, Rectangle visibleBounds)
+        {
+            if (TileMap == null)
             {
-                if (tile != null)
+                return;
+            }
+
+            int firstColumn = Math.Max(0, visibleBounds.Left / TILE_SIZE);
+            int firstRow = Math.Max(0, visibleBounds.Top / TILE_SIZE);
+            int lastColumn = Math.Min(MaxCol - 1, Math.Max(0, visibleBounds.Right / TILE_SIZE));
+            int lastRow = Math.Min(MaxRow - 1, Math.Max(0, visibleBounds.Bottom / TILE_SIZE));
+
+            for (int row = firstRow; row <= lastRow; row++)
+            {
+                for (int column = firstColumn; column <= lastColumn; column++)
                 {
-                    tile.Draw(sb, assets.TileSet);
+                    Tile tile = TileMap[column, row];
+                    if (tile != null)
+                    {
+                        tile.Draw(sb, assets.TileSet);
+                    }
                 }
             }
         }
