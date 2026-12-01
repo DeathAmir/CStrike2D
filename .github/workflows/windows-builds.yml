@@ -49,7 +49,18 @@ jobs:
           cache-dependency-path: CStrike2DServer/CStrike2DServer.csproj
 
       - name: Publish Windows Server
-        run: dotnet publish CStrike2DServer/CStrike2DServer.csproj -c Release -r win-x64 --self-contained true -o artifacts/CStrike2DServer
+        run: dotnet publish CStrike2DServer/CStrike2DServer.csproj -c Release -r win-x64 --self-contained false -o artifacts/CStrike2DServer
+
+      - name: Verify server package
+        shell: pwsh
+        run: |
+          if (!(Test-Path "artifacts/CStrike2DServer/maps/de_cache.txt")) {
+            throw "Required server map was not included in the publish output."
+          }
+          Get-ChildItem "artifacts/CStrike2DServer" -Recurse -File |
+            Sort-Object Length -Descending |
+            Select-Object -First 15 FullName, Length |
+            Format-Table -AutoSize
 
       - name: Upload server artifact
         uses: actions/upload-artifact@v4
