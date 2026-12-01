@@ -10,12 +10,15 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Net.Http;
 using Microsoft.Xna.Framework;
 
 namespace CStrike2DServer
 {
     class ServerMap
     {
+        private static readonly HttpClient MapHttpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        private const string MapDownloadBaseUrl = "https://raw.githubusercontent.com/DeathAmir/CStrike2D/master/cstrike2d/cstrike2dContent/maps/";
         public CStrike2D.Tile[,] TileMap { get; private set; }
 
         /// <summary>
@@ -59,15 +62,43 @@ namespace CStrike2DServer
             CTTile = new List<CStrike2D.Tile>();
             TTile = new List<CStrike2D.Tile>();
 
-            // Check if the map exists
-            if (!File.Exists(mapName))
+            string fileName = Path.GetFileName(mapName);
+            string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
+            string mapDirectory = Path.Combine(baseDirectory, "maps");
+            string resolvedMapPath = Path.Combine(mapDirectory, fileName);
+
+            if (!File.Exists(resolvedMapPath))
             {
-                Console.WriteLine("Missing map: " + mapName + ". Server cannot start.");
-                return false;
+                string rootMapPath = Path.Combine(baseDirectory, fileName);
+                if (File.Exists(rootMapPath))
+                {
+                    resolvedMapPath = rootMapPath;
+                }
+            }
+
+            if (!File.Exists(resolvedMapPath))
+            {
+                try
+                {
+                    Directory.CreateDirectory(mapDirectory);
+                    Console.WriteLine("Map not found locally. Downloading " + fileName + "...");
+                    byte[] mapData = MapHttpClient.GetByteArrayAsync(MapDownloadBaseUrl + Uri.EscapeDataString(fileName)).GetAwaiter().GetResult();
+                    if (mapData.Length < 2 || mapData[0] != 0x1F || mapData[1] != 0x8B)
+                    {
+                        throw new InvalidDataException("Downloaded map data is not a valid GZip file.");
+                    }
+                    File.WriteAllBytes(resolvedMapPath, mapData);
+                    Console.WriteLine("Map data downloaded successfully.");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Missing map: " + fileName + ". Download failed: " + ex.Message);
+                    return false;
+                }
             }
 
             // Creates a instance of file stream, g zip stream and stream reader
-            FileStream decompressedFile = new FileStream(mapName, FileMode.Open, FileAccess.Read);
+            FileStream decompressedFile = new FileStream(resolvedMapPath, FileMode.Open, FileAccess.Read);
             GZipStream gZip = new GZipStream(decompressedFile, CompressionMode.Decompress);
             StreamReader inFile = new StreamReader(gZip);
 
