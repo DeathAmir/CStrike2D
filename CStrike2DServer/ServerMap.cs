@@ -10,14 +10,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Net.Http;
+using System.Net;
 using Microsoft.Xna.Framework;
 
 namespace CStrike2DServer
 {
     class ServerMap
     {
-        private static readonly HttpClient MapHttpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         private const string MapDownloadBaseUrl = "https://raw.githubusercontent.com/DeathAmir/CStrike2D/master/cstrike2d/cstrike2dContent/maps/";
         public CStrike2D.Tile[,] TileMap { get; private set; }
 
@@ -82,7 +81,13 @@ namespace CStrike2DServer
                 {
                     Directory.CreateDirectory(mapDirectory);
                     Console.WriteLine("Map not found locally. Downloading " + fileName + "...");
-                    byte[] mapData = MapHttpClient.GetByteArrayAsync(MapDownloadBaseUrl + Uri.EscapeDataString(fileName)).GetAwaiter().GetResult();
+                    ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+                    byte[] mapData;
+                    using (WebClient client = new WebClient())
+                    {
+                        client.Headers.Add("User-Agent", "CStrike2DServer");
+                        mapData = client.DownloadData(MapDownloadBaseUrl + Uri.EscapeDataString(fileName));
+                    }
                     if (mapData.Length < 2 || mapData[0] != 0x1F || mapData[1] != 0x8B)
                     {
                         throw new InvalidDataException("Downloaded map data is not a valid GZip file.");
