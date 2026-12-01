@@ -92,6 +92,25 @@ jobs:
       - name: Publish Windows Client
         run: dotnet publish cstrike2d/cstrike2d/cstrike2d.csproj -c Release -r win-x64 --no-self-contained -o artifacts/CStrike2DClient
 
+      - name: Package compiled MonoGame content
+        shell: pwsh
+        run: |
+          $fontAsset = Get-ChildItem "cstrike2d/cstrike2dContent/bin" -Filter "defFont.xnb" -Recurse -File | Select-Object -First 1
+          if (!$fontAsset) {
+            throw "MonoGame content build did not produce font/defFont.xnb."
+          }
+          $contentOutput = Split-Path (Split-Path $fontAsset.FullName -Parent) -Parent
+          $destination = "artifacts/CStrike2DClient/Content"
+          New-Item -ItemType Directory -Path $destination -Force | Out-Null
+          Copy-Item "$contentOutput/*" $destination -Recurse -Force
+          Copy-Item "cstrike2d/cstrike2dContent/maps" "$destination/maps" -Recurse -Force
+          if (!(Test-Path "$destination/font/defFont.xnb")) {
+            throw "Compiled font was not copied into the client package."
+          }
+          if (!(Test-Path "$destination/maps/de_cache.txt")) {
+            throw "Required client map data was not copied into the client package."
+          }
+
       - name: Upload client artifact
         uses: actions/upload-artifact@v4
         with:
