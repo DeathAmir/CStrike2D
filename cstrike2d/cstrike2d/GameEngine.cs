@@ -23,6 +23,8 @@ namespace CStrike2D
         private Assets assets;              // Assets
         private RayEmitter emitter;         // Used for visibility polygon drawing
         private RayCast raycaster = new RayCast();
+        private readonly Dictionary<short, bool> visibilityCache = new Dictionary<short, bool>();
+        private float visibilityRefreshTimer;
 
         /// <summary>
         /// Contains all players connected on the server including the user
@@ -331,6 +333,8 @@ namespace CStrike2D
             // If the game is currently active
             if (CurState == GameEngineState.Active)
             {
+                RefreshVisibility(gameTime);
+
                 // If they have not selected a team, show the menu
                 if (!teamSelect)
                 {
@@ -700,6 +704,46 @@ namespace CStrike2D
         /// Draws the game world
         /// </summary>
         /// <param name="sb"></param>
+        private void RefreshVisibility(float gameTime)
+        {
+            visibilityRefreshTimer -= gameTime;
+            if (visibilityRefreshTimer > 0f)
+            {
+                return;
+            }
+
+            visibilityRefreshTimer = 0.1f;
+            visibilityCache.Clear();
+
+            if (Client == null || assets == null || assets.MapData == null || assets.MapData.TileMap == null)
+            {
+                return;
+            }
+
+            foreach (ClientPlayer player in Players)
+            {
+                if (player.Identifier == Client.Identifier || player.CurrentTeam == Client.CurrentTeam)
+                {
+                    visibilityCache[player.Identifier] = true;
+                    continue;
+                }
+
+                if (player.State != ServerClientInterface.PlayerState.Alive)
+                {
+                    visibilityCache[player.Identifier] = false;
+                    continue;
+                }
+
+                Vector2 delta = player.Position - Client.Position;
+                float angle = (float)Math.Atan2(delta.Y, delta.X);
+                Vector2 direction = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
+                RayCastResult result = raycaster.RayCastMethod(Client.Position, direction, 1280,
+                    assets.MapData.TileMap, assets.MapData.MapArea, angle);
+                Vector2 raycastDistance = result.CollisionPos - Client.Position;
+                visibilityCache[player.Identifier] = raycastDistance.LengthSquared() > delta.LengthSquared();
+            }
+        }
+
         public void DrawWorld(SpriteBatch sb)
         {
             // Draw black background
@@ -709,8 +753,16 @@ namespace CStrike2D
             // If the game is active
             if (CurState == GameEngineState.Active)
             {
-                // Draw the map
-                assets.MapData.Draw(sb);
+                // Draw only map tiles intersecting the camera view
+                float zoom = Math.Max(0.05f, driver.Model.Camera.ZoomFactor);
+                int halfWidth = (int)(driver.GraphicsDevice.Viewport.Width / (2f * zoom)) + Tile.TILE_SIZE;
+                int halfHeight = (int)(driver.GraphicsDevice.Viewport.Height / (2f * zoom)) + Tile.TILE_SIZE;
+                Rectangle visibleBounds = new Rectangle(
+                    (int)driver.Model.Camera.Position.X - halfWidth,
+                    (int)driver.Model.Camera.Position.Y - halfHeight,
+                    halfWidth * 2,
+                    halfHeight * 2);
+                assets.MapData.Draw(sb, visibleBounds);
 
                 // Draw every player
                 foreach (ClientPlayer ply in Players)
@@ -727,27 +779,8 @@ namespace CStrike2D
                         }
                         else
                         {
-
-                            // Get distance between the player and the enemy
-                            Vector2 delta = ply.Position - Client.Position;
-
-                            
-                            // Get -2Pi - 2Pi version of the shooter's angle
-                            float angle = (float)Math.Atan2(delta.Y, delta.X);
-                            
-
-                            // Get the direction of the shooter
-                            Vector2 direction = new Vector2((float)Math.Cos(angle), (float)Math.Sin(angle));
-
-                            // Get distance between the player and any possible obstacles in between the
-                            // player and the enemy
-                            RayCastResult result = raycaster.RayCastMethod(Client.Position, direction, 1280,
-                                assets.MapData.TileMap, assets.MapData.MapArea, angle);
-
-                            // Get the delta between the collision point and the shooter
-                            Vector2 raycastDistance = result.CollisionPos - Client.Position;
-
-                            if (raycastDistance.Length() > delta.Length())
+                            bool visible;
+                            if (visibilityCache.TryGetValue(ply.Identifier, out visible) && visible)
                             {
                                 ply.Draw(sb);
                             }
