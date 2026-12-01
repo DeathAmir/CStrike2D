@@ -15,7 +15,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: windows-builds-${{ github.ref }}
+  group: windows-builds-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
