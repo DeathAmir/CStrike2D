@@ -71,7 +71,7 @@ jobs:
           retention-days: 14
 
   client:
-    needs: cancel-stale-runs
+    needs: [cancel-stale-runs, server]
     name: Build Windows Client
     runs-on: windows-2022
     steps:
@@ -137,7 +137,42 @@ jobs:
           if (!(Test-Path (Join-Path $destination "maps/de_cache.txt"))) {
             throw "Required client map data was not copied into the client package."
           }
+          $duplicateContent = Join-Path (Get-Location) "artifacts/CStrike2DClient/cstrike2dContent"
+          if (Test-Path $duplicateContent) {
+            Remove-Item -LiteralPath $duplicateContent -Recurse -Force
+          }
+          if (Test-Path $duplicateContent) {
+            throw "Duplicate cstrike2dContent folder remains in the client package."
+          }
           $global:LASTEXITCODE = 0
+
+      - name: Bundle local offline server
+        uses: actions/download-artifact@v4
+        with:
+          name: CStrike2DServer-Windows-x64
+          path: artifacts/CStrike2DClient/offline-server
+
+      - name: Verify offline server package
+        shell: pwsh
+        run: |
+          $offlineServer = "artifacts/CStrike2DClient/offline-server"
+          foreach ($requiredFile in @(
+            "$offlineServer/CStrike2DServer.exe",
+            "$offlineServer/Lidgren.Network.dll",
+            "$offlineServer/StartServer.bat",
+            "$offlineServer/maps/de_cache.txt"
+          )) {
+            if (!(Test-Path $requiredFile)) {
+              throw "Offline server package is missing: $requiredFile"
+            }
+          }
+          if (Test-Path "artifacts/CStrike2DClient/cstrike2dContent") {
+            throw "Duplicate cstrike2dContent folder was not removed."
+          }
+          Get-ChildItem "artifacts/CStrike2DClient" -Recurse -File |
+            Sort-Object Length -Descending |
+            Select-Object -First 20 FullName, Length |
+            Format-Table -AutoSize
 
       - name: Upload client artifact
         uses: actions/upload-artifact@v4
