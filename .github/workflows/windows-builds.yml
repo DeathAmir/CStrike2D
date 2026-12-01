@@ -12,13 +12,29 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: windows-builds-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  cancel-stale-runs:
+    name: Cancel stale workflow runs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cancel older runs on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow windows-builds.yml --branch "${GITHUB_REF_NAME}" --json databaseId,headSha,status --limit 50 |
+            jq -r --arg sha "${GITHUB_SHA}" '.[] | select(.headSha != $sha and (.status == "in_progress" or .status == "queued" or .status == "waiting" or .status == "pending")) | .databaseId' |
+            while read -r run_id; do
+              [ -z "$run_id" ] || gh run cancel "$run_id" || true
+            done
+
   server:
+    needs: cancel-stale-runs
     name: Build Windows Server
     runs-on: windows-2022
     steps:
@@ -44,6 +60,7 @@ jobs:
           retention-days: 14
 
   client:
+    needs: cancel-stale-runs
     name: Build Windows Client
     runs-on: windows-2022
     steps:
