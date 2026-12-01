@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: windows-monogame-builds-${{ github.ref }}
+  group: windows-builds-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
