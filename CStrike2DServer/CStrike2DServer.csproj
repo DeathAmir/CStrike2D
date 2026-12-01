@@ -28,6 +28,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <Content Include="Lidgren.Network.dll" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\cstrike2d\cstrike2dContent\maps\de_cache.txt" Link="maps\de_cache.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
