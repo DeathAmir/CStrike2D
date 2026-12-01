@@ -62,6 +62,20 @@ jobs:
             Select-Object -First 15 FullName, Length |
             Format-Table -AutoSize
 
+      - name: Smoke test offline server startup
+        shell: pwsh
+        run: |
+          $serverDirectory = (Resolve-Path "artifacts/CStrike2DServer").Path
+          $serverExecutable = Join-Path $serverDirectory "CStrike2DServer.exe"
+          $serverProcess = Start-Process -FilePath $serverExecutable -ArgumentList "--offline" -WorkingDirectory $serverDirectory -WindowStyle Hidden -PassThru
+          Start-Sleep -Seconds 3
+          $serverProcess.Refresh()
+          if ($serverProcess.HasExited) {
+            throw "Offline server exited during startup."
+          }
+          Stop-Process -Id $serverProcess.Id -Force
+          Write-Host "Offline server stayed alive for the startup smoke test."
+
       - name: Upload server artifact
         uses: actions/upload-artifact@v4
         with:
