@@ -90,7 +90,7 @@ jobs:
         run: dotnet tool restore
 
       - name: Publish Windows Client
-        run: dotnet publish cstrike2d/cstrike2d/cstrike2d.csproj -c Release -r win-x64 --self-contained true -o artifacts/CStrike2DClient
+        run: dotnet publish cstrike2d/cstrike2d/cstrike2d.csproj -c Release -r win-x64 --no-self-contained -o artifacts/CStrike2DClient
 
       - name: Upload client artifact
         uses: actions/upload-artifact@v4
