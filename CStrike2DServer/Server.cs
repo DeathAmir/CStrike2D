@@ -912,7 +912,7 @@ namespace CStrike2DServer
                         {
                             if (ply.Identifier != player.Identifier)
                             {
-                                if (MapData.CTTile[spawnPoint].TileRect.Contains((int)ply.Position.X,
+                                if (MapData.TTile[spawnPoint].TileRect.Contains((int)ply.Position.X,
                                     (int)ply.Position.Y))
                                 {
                                     empty = false;
