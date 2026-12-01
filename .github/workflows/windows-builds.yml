@@ -1,0 +1,97 @@
+name: Windows Builds
+
+on:
+  push:
+    branches:
+      - master
+      - ci/windows-builds
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-builds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Build Windows Server
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install XNA Framework runtime
+        shell: pwsh
+        run: choco install xna --yes --no-progress
+
+      - name: Build server
+        shell: pwsh
+        run: |
+          msbuild CStrike2DServer/CStrike2DServer.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:FrameworkPathOverride="$env:WINDIR\Microsoft.NET\Framework"
+
+      - name: Stage server
+        shell: pwsh
+        run: |
+          $output = "artifacts/CStrike2DServer"
+          New-Item -ItemType Directory -Force -Path $output | Out-Null
+          Copy-Item "CStrike2DServer/bin/Release/*" $output -Recurse -Force
+          Copy-Item "CStrike2DServer/Lidgren.Network.dll" $output -Force
+
+      - name: Upload server artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CStrike2DServer-Windows
+          path: artifacts/CStrike2DServer/
+          if-no-files-found: error
+          retention-days: 14
+
+  client:
+    name: Build Windows Client
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Install XNA Framework runtime
+        shell: pwsh
+        run: choco install xna --yes --no-progress
+
+      - name: Verify XNA build tools
+        shell: pwsh
+        run: |
+          $targets = Join-Path $env:ProgramFilesX86 "MSBuild\Microsoft\XNA Game Studio\Microsoft.Xna.GameStudio.targets"
+          if (-not (Test-Path $targets)) {
+            throw "XNA Game Studio 4.0 build targets are missing. The project uses the legacy XNA Content Pipeline; the XNA Framework runtime alone is not enough to build the client."
+          }
+
+      - name: Build client
+        shell: pwsh
+        run: |
+          msbuild "cstrike2d/cstrike2d/cstrike2d.csproj" /m /t:Rebuild /p:Configuration=Release /p:Platform=x86
+
+      - name: Stage client
+        shell: pwsh
+        run: |
+          $output = "artifacts/CStrike2DClient"
+          New-Item -ItemType Directory -Force -Path $output | Out-Null
+          Copy-Item "cstrike2d/cstrike2d/bin/x86/Release/*" $output -Recurse -Force
+          Copy-Item "cstrike2d/cstrike2d/Lidgren.Network.dll" $output -Force
+
+      - name: Upload client artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CStrike2DClient-Windows
+          path: artifacts/CStrike2DClient/
+          if-no-files-found: error
+          retention-days: 14
