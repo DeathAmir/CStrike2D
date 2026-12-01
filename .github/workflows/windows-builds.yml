@@ -28,14 +28,20 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Install XNA Framework runtime
+      - name: Install XNA Game Studio 4.0
         shell: pwsh
-        run: choco install xna --yes --no-progress
+        run: |
+          $installer = Join-Path $env:TEMP "XNAGS40_setup.exe"
+          Invoke-WebRequest "https://download.microsoft.com/download/0/1/4/01483a18-289e-4779-bb5a-0a28dfe18bc5/XNAGS40_setup.exe" -OutFile $installer
+          $process = Start-Process -FilePath $installer -ArgumentList "/quiet" -Wait -PassThru
+          if ($process.ExitCode -notin @(0, 3010)) {
+            throw "XNA Game Studio installer failed with exit code $($process.ExitCode)"
+          }
 
       - name: Build server
         shell: pwsh
         run: |
-          msbuild CStrike2DServer/CStrike2DServer.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU /p:FrameworkPathOverride="$env:WINDIR\Microsoft.NET\Framework"
+          msbuild CStrike2DServer/CStrike2DServer.csproj /m /t:Rebuild /p:Configuration=Release /p:Platform=AnyCPU
 
       - name: Stage server
         shell: pwsh
@@ -63,16 +69,28 @@ jobs:
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Install XNA Framework runtime
+      - name: Install XNA Game Studio 4.0
         shell: pwsh
-        run: choco install xna --yes --no-progress
+        run: |
+          $installer = Join-Path $env:TEMP "XNAGS40_setup.exe"
+          Invoke-WebRequest "https://download.microsoft.com/download/0/1/4/01483a18-289e-4779-bb5a-0a28dfe18bc5/XNAGS40_setup.exe" -OutFile $installer
+          $process = Start-Process -FilePath $installer -ArgumentList "/quiet" -Wait -PassThru
+          if ($process.ExitCode -notin @(0, 3010)) {
+            throw "XNA Game Studio installer failed with exit code $($process.ExitCode)"
+          }
 
       - name: Verify XNA build tools
         shell: pwsh
         run: |
-          $targets = Join-Path $env:ProgramFilesX86 "MSBuild\Microsoft\XNA Game Studio\Microsoft.Xna.GameStudio.targets"
-          if (-not (Test-Path $targets)) {
-            throw "XNA Game Studio 4.0 build targets are missing. The project uses the legacy XNA Content Pipeline; the XNA Framework runtime alone is not enough to build the client."
+          $roots = @(
+            "${env:ProgramFiles(x86)}\MSBuild",
+            "$env:ProgramFiles\Microsoft Visual Studio"
+          ) | Where-Object { Test-Path $_ }
+          $targets = $roots | ForEach-Object {
+            Get-ChildItem $_ -Filter "Microsoft.Xna.GameStudio.targets" -Recurse -ErrorAction SilentlyContinue
+          } | Select-Object -First 1
+          if (-not $targets) {
+            throw "XNA Game Studio build targets were not installed. The client requires the legacy XNA Content Pipeline."
           }
 
       - name: Build client
